@@ -1,6 +1,6 @@
 {
   "name": "puurk-partner-sample",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "Sample partner integration that exercises the Puurk REST API and webhooks",
   "private": true,
   "license": "Apache-2.0",

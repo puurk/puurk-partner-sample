@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [v0.4.5]
+
+### Changed
+
+- PUU-3357: The demo site deploy reads its Google Cloud identity from the `WIF_PROVIDER_SANDBOX` and `WIF_SERVICE_ACCOUNT_SANDBOX` repo variables instead of hardcoding it. The identity is now this repository's own deploy account, which admits only `main` by the repository's immutable id and can deploy Firebase Hosting and nothing else.
+
 ## [v0.4.4]
 
 ### Changed

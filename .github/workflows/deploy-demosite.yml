@@ -3,11 +3,12 @@
 # Integrators copying this sample can delete this file, firebase.json and
 # .firebaserc.
 #
-# Only pushes to main deploy. The Google identity it uses is granted by exact
-# GitHub OIDC subject (repo:puurk/puurk-partner-sample:ref:refs/heads/main, in
-# puurk-infra), so pull requests, forks and other branches can't assume it,
-# and there is no stored key. Kill switch: repo variable
-# DISABLE_DEMOSITE_DEPLOY=true.
+# Only pushes to main deploy. The Google identity it uses (repo variables
+# WIF_PROVIDER_SANDBOX and WIF_SERVICE_ACCOUNT_SANDBOX) admits only this
+# repository's main branch, matched on its immutable repository id, so pull
+# requests, forks and other branches can't assume it, and there is no stored
+# key. It can deploy Firebase Hosting and nothing else. Kill switch: repo
+# variable DISABLE_DEMOSITE_DEPLOY=true.
 name: Deploy demo site
 
 "on":
@@ -59,8 +60,8 @@ jobs:
         if: steps.config.outputs.configured == 'true'
         uses: google-github-actions/auth@v2
         with:
-          workload_identity_provider: projects/875958294922/locations/global/workloadIdentityPools/deployment-pool/providers/github-provider
-          service_account: github-actions-public-hosting@puurk-sandbox.iam.gserviceaccount.com
+          workload_identity_provider: "${{ vars.WIF_PROVIDER_SANDBOX }}"
+          service_account: "${{ vars.WIF_SERVICE_ACCOUNT_SANDBOX }}"
 
       - name: Deploy
         if: steps.config.outputs.configured == 'true'
