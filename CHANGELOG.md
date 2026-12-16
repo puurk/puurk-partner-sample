@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [v0.4.6]
+
+### Changed
+
+- PUU-3409: Hardened the GitHub workflows. Every action is pinned to a commit SHA, with Dependabot keeping the pins current. Only the demo site deploy job can request a sign-in token, and its checkout no longer keeps git credentials.
+
 ## [v0.4.5]
 
 ### Changed
