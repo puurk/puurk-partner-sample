@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [v0.4.7]
+
+### Added
+
+- PUU-1523: The README documents localhost.run as a second tunnel for receiving live webhooks locally, next to ngrok. A new `npm run tunnel:localhost-run` script opens it over `ssh`, with no install or account. The README also explains registering the tunnel URL and re-registering when it changes.
+
 ## [v0.4.6]
 
 ### Changed
