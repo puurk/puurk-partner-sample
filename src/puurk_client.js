@@ -7,6 +7,8 @@
  */
 
 const TOKEN_REFRESH_MARGIN_SECONDS = 60
+// The most a paginated list returns per request.
+const MAX_PAGE_SIZE = 100
 
 class PuurkApiError extends Error {
   /**
@@ -95,6 +97,26 @@ class PuurkClient {
       throw new PuurkApiError(`${method} ${path} failed with ${res.status}`, res.status, parsed)
     }
     return parsed
+  }
+
+  /**
+   * Reads every page of a paginated list by following `pagination.nextCursor`.
+   * A plain array is returned as is: `GET /webhooks` and
+   * `GET /organizations/{oid}/services` answered one before they were paginated.
+   * @param {string} path Path starting with '/', without a query string.
+   * @param {object} [params] Filters to send with every page.
+   * @return {Promise<Array>} Every item.
+   */
+  async listAll (path, params = {}) {
+    const items = []
+    let cursor
+    do {
+      const page = await this.request('GET', `${path}${query({ ...params, limit: MAX_PAGE_SIZE, cursor })}`)
+      if (Array.isArray(page)) return page
+      items.push(...page.data)
+      cursor = page.pagination?.nextCursor
+    } while (cursor)
+    return items
   }
 
   // --- Auth ---
@@ -189,13 +211,13 @@ class PuurkClient {
   // --- Services (catalog) ---
 
   /**
-   * Lists an organization's services, packages and products.
+   * Lists all of an organization's services, packages and products.
    * @param {string} oid Organization id.
    * @param {{type?: string}} [params] Optional type filter (e.g. 'service', 'package').
    * @return {Promise<Array>} Services; prices are `unit_price` in cents.
    */
   listOrgServices (oid, params = {}) {
-    return this.request('GET', `/organizations/${oid}/services${query(params)}`)
+    return this.listAll(`/organizations/${oid}/services`, params)
   }
 
   // --- Checkout ---
@@ -253,10 +275,10 @@ class PuurkClient {
   // --- Webhooks ---
 
   /**
-   * Lists the partner's registered webhook endpoints (secrets masked).
+   * Lists all of the partner's registered webhook endpoints (secrets masked).
    * @return {Promise<Array>}
    */
-  listWebhooks () { return this.request('GET', '/webhooks') }
+  listWebhooks () { return this.listAll('/webhooks') }
 
   /**
    * Registers a webhook endpoint.

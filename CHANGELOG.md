@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [v0.4.8]
+
+### Changed
+
+- PUU-2962, PUU-2964 (PUU-2961): `listOrgServices` and `listWebhooks` read every page of the paginated `{ data, pagination }` response that `GET /organizations/{oid}/services` and `GET /webhooks` are moving to, through a new `PuurkClient.listAll`. Both still return a plain array, and the bare array the API returned before still works, so the storefront menu, webhook registration and smoke test work on either side of the change.
+
 ## [v0.4.7]
 
 ### Added

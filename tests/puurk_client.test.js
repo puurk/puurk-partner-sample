@@ -168,16 +168,38 @@ describe('PuurkClient', () => {
     expect(call(1).body).toEqual(webhook)
   })
 
-  it('lists an organization services with an optional type filter', async () => {
+  const page = (data, nextCursor = null) =>
+    jsonResponse(200, { data, pagination: { limit: 100, hasMore: nextCursor !== null, nextCursor } })
+
+  it('lists an organization services from every page, keeping the type filter', async () => {
+    fetchMock.mockResolvedValueOnce(tokenResponse())
+      .mockResolvedValueOnce(page([{ id: 's_1' }, { id: 's_2' }], 's_2'))
+      .mockResolvedValueOnce(page([{ id: 's_3' }]))
+
+    await expect(client.listOrgServices('org_1', { type: 'package' }))
+      .resolves.toEqual([{ id: 's_1' }, { id: 's_2' }, { id: 's_3' }])
+
+    expect(call(1).url).toBe(`${BASE_URL}/organizations/org_1/services?type=package&limit=100`)
+    expect(call(2).url).toBe(`${BASE_URL}/organizations/org_1/services?type=package&limit=100&cursor=s_2`)
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+  })
+
+  it('lists webhooks from every page', async () => {
+    fetchMock.mockResolvedValueOnce(tokenResponse())
+      .mockResolvedValueOnce(page([{ id: 'wh_1' }], 'wh_1'))
+      .mockResolvedValueOnce(page([{ id: 'wh_2' }]))
+
+    await expect(client.listWebhooks()).resolves.toEqual([{ id: 'wh_1' }, { id: 'wh_2' }])
+    expect(call(2).url).toBe(`${BASE_URL}/webhooks?limit=100&cursor=wh_1`)
+  })
+
+  it('still reads the bare array those lists returned before they were paginated', async () => {
     fetchMock.mockResolvedValueOnce(tokenResponse())
       .mockResolvedValueOnce(jsonResponse(200, [{ id: 's_1' }]))
-      .mockResolvedValueOnce(jsonResponse(200, []))
+      .mockResolvedValueOnce(jsonResponse(200, [{ id: 'wh_1' }]))
 
     await expect(client.listOrgServices('org_1')).resolves.toEqual([{ id: 's_1' }])
-    await client.listOrgServices('org_1', { type: 'package' })
-
-    expect(call(1).url).toBe(`${BASE_URL}/organizations/org_1/services`)
-    expect(call(2).url).toBe(`${BASE_URL}/organizations/org_1/services?type=package`)
+    await expect(client.listWebhooks()).resolves.toEqual([{ id: 'wh_1' }])
   })
 
   it('creates a checkout session with an Idempotency-Key header', async () => {
