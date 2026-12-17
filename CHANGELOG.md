@@ -4,11 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [v0.4.7]
+## [v0.4.8]
 
 ### Changed
 
 - PUU-2962, PUU-2964 (PUU-2961): `listOrgServices` and `listWebhooks` read every page of the paginated `{ data, pagination }` response that `GET /organizations/{oid}/services` and `GET /webhooks` are moving to, through a new `PuurkClient.listAll`. Both still return a plain array, and the bare array the API returned before still works, so the storefront menu, webhook registration and smoke test work on either side of the change.
+
+## [v0.4.7]
+
+### Added
+
+- PUU-1523: The README documents localhost.run as a second tunnel for receiving live webhooks locally, next to ngrok. A new `npm run tunnel:localhost-run` script opens it over `ssh`, with no install or account, and accepts localhost.run's host key on first use so it also runs without a terminal. The README also explains registering the tunnel URL and re-registering when it changes, and notes that localhost.run sends no `X-Forwarded-For`, so deliveries through it share one rate limit.
 
 ## [v0.4.6]
 

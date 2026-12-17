@@ -1,6 +1,6 @@
 {
   "name": "puurk-partner-sample",
-  "version": "0.4.7",
+  "version": "0.4.8",
   "description": "Sample partner integration that exercises the Puurk REST API and webhooks",
   "private": true,
   "license": "Apache-2.0",
@@ -16,6 +16,7 @@
     "register-webhook": "node src/register_webhook.js",
     "send-test-event": "node src/send_test_event.js",
     "tunnel": "ngrok http 4747",
+    "tunnel:localhost-run": "ssh -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=60 -R 80:localhost:4747 nokey@localhost.run",
     "storefront": "node src/storefront_server.js",
     "storefront:dev": "node --watch src/storefront_server.js",
     "vendor-sdk": "node scripts/vendor-sdk.mjs",
