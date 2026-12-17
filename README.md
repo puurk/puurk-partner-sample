@@ -273,9 +273,10 @@ limit too, so anyone probing signatures is throttled as well.
   included, as a failed delivery and retries it with backoff, so a limit
   that's too tight only delays your events.
 - The receiver trusts `X-Forwarded-For` only from a loopback proxy (`trust
-  proxy` = `loopback`), which covers a local ngrok or localhost.run tunnel.
-  Behind a hosted load balancer, set `trust proxy` to that proxy's address or
-  hop count.
+  proxy` = `loopback`), which covers a local ngrok tunnel. localhost.run
+  sends no `X-Forwarded-For`, so through it every request shares one limit,
+  which is fine for local testing. Behind a hosted load balancer, set `trust
+  proxy` to that proxy's address or hop count.
   Otherwise every delivery appears to come from the proxy and shares one limit.
 - The limiter keeps its counters in memory. Running several instances needs
   a shared store (for example Redis) so the limit applies across them.
@@ -295,7 +296,9 @@ URL with a tunnel, put that URL in `WEBHOOK_PUBLIC_URL` and run
   CLI and a free account. It prints an `https://….ngrok-free.app` URL.
 - **localhost.run** (`npm run tunnel:localhost-run`): needs only `ssh`, with no
   install or account. It runs `ssh -R 80:localhost:4747 nokey@localhost.run`
-  and prints an `https://….lhr.life` URL.
+  (trusting localhost.run's host key on first use) and prints an
+  `https://….lhr.life` URL. The free tier can add a second or two of delay
+  per request.
 
 ```bash
 npm run webhook                  # terminal 1: start the receiver

@@ -16,7 +16,7 @@
     "register-webhook": "node src/register_webhook.js",
     "send-test-event": "node src/send_test_event.js",
     "tunnel": "ngrok http 4747",
-    "tunnel:localhost-run": "ssh -o ServerAliveInterval=60 -R 80:localhost:4747 nokey@localhost.run",
+    "tunnel:localhost-run": "ssh -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=60 -R 80:localhost:4747 nokey@localhost.run",
     "storefront": "node src/storefront_server.js",
     "storefront:dev": "node --watch src/storefront_server.js",
     "vendor-sdk": "node scripts/vendor-sdk.mjs",
