@@ -273,8 +273,10 @@ limit too, so anyone probing signatures is throttled as well.
   included, as a failed delivery and retries it with backoff, so a limit
   that's too tight only delays your events.
 - The receiver trusts `X-Forwarded-For` only from a loopback proxy (`trust
-  proxy` = `loopback`), which covers a local ngrok tunnel. Behind a hosted
-  load balancer, set `trust proxy` to that proxy's address or hop count.
+  proxy` = `loopback`), which covers a local ngrok tunnel. localhost.run
+  sends no `X-Forwarded-For`, so through it every request shares one limit,
+  which is fine for local testing. Behind a hosted load balancer, set `trust
+  proxy` to that proxy's address or hop count.
   Otherwise every delivery appears to come from the proxy and shares one limit.
 - The limiter keeps its counters in memory. Running several instances needs
   a shared store (for example Redis) so the limit applies across them.
@@ -284,8 +286,33 @@ limit too, so anyone probing signatures is throttled as well.
 ```bash
 npm run webhook          # terminal 1: start the receiver
 npm run send-test-event  # terminal 2: POST a locally signed sample event
-npm run tunnel           # optional: expose via ngrok, then register-webhook
 ```
+
+To receive real deliveries from Puurk, expose the receiver at a public HTTPS
+URL with a tunnel, put that URL in `WEBHOOK_PUBLIC_URL` and run
+`npm run register-webhook`, which appends `WEBHOOK_PATH`. Either tunnel works:
+
+- **ngrok** (`npm run tunnel`): needs the [ngrok](https://ngrok.com/download)
+  CLI and a free account. It prints an `https://….ngrok-free.app` URL.
+- **localhost.run** (`npm run tunnel:localhost-run`): needs only `ssh`, with no
+  install or account. It runs `ssh -R 80:localhost:4747 nokey@localhost.run`
+  (trusting localhost.run's host key on first use) and prints an
+  `https://….lhr.life` URL. The free tier can add a second or two of delay
+  per request.
+
+```bash
+npm run webhook                  # terminal 1: start the receiver
+npm run tunnel                   # terminal 2: or npm run tunnel:localhost-run
+# set WEBHOOK_PUBLIC_URL=https://<tunnel-host> in .env, then:
+npm run register-webhook         # terminal 3: register the URL with Puurk
+```
+
+Free tunnel URLs change when the tunnel restarts (localhost.run's can also
+change while connected). When that happens, update `WEBHOOK_PUBLIC_URL`,
+register again and delete the old endpoint: a partner can have at most 5
+active webhook endpoints. Both tunnels assume the default `WEBHOOK_PORT` of
+4747; if you change it, run `ngrok http <port>` or
+`ssh -R 80:localhost:<port> nokey@localhost.run` yourself.
 
 ## Example storefront (inline checkout)
 
@@ -479,6 +506,7 @@ fictional business.
 | `npm run register-webhook` | Register `WEBHOOK_PUBLIC_URL` with Puurk |
 | `npm run send-test-event` | POST a locally signed event to the receiver |
 | `npm run tunnel` | ngrok tunnel for local webhook testing |
+| `npm run tunnel:localhost-run` | localhost.run tunnel over `ssh` for local webhook testing (no install) |
 | `npm run storefront` | Example med-spa website with inline Puurk checkout (http://localhost:4848) |
 | `npm run storefront:dev` | Same, restarting on server code changes |
 | `npm run static` | The same storefront with no server, from `static/config.js` (http://localhost:4849) |
