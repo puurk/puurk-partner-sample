@@ -126,7 +126,7 @@ What the smoke test exercises, mapped to integration needs:
 | Payment plans | `GET /organizations/{oid}/contracts` (paginated), `GET /contracts/{contractId}` |
 | Offers | `GET /organizations/{oid}/offers` (paginated), `GET /offers/{offerId}`, `GET /offers/terms` (plan calculator) |
 | Payment status | `GET /contracts/{contractId}/payments`, `GET /offers/{offerId}/payments`, `GET /payments/{id}` |
-| Webhook management | `GET /webhooks`, `POST /webhooks`, `DELETE /webhooks/{id}` |
+| Webhook management | `GET /webhooks` (paginated), `POST /webhooks`, `DELETE /webhooks/{id}` |
 
 Paginated lists return `{ data: [...], pagination: { limit, hasMore,
 nextCursor } }`; pass `cursor` and `limit` query params to page.
